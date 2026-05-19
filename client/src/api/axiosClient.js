@@ -1,6 +1,10 @@
 import axios from 'axios';
 
-const baseURL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
+// In dev (vite dev server) default to the local Express on :5000.
+// In a production build (Vercel) default to the same-origin /api route.
+const baseURL =
+  import.meta.env.VITE_API_BASE_URL ||
+  (import.meta.env.PROD ? '/api' : 'http://localhost:5000/api');
 
 const axiosClient = axios.create({
   baseURL,
