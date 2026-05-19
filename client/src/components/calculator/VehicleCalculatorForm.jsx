@@ -5,6 +5,7 @@ import FormulaBox from './FormulaBox.jsx';
 import DrivingCarHeader from './DrivingCarHeader.jsx';
 import { previewVehicleCarbon } from '../../utils/calculations.js';
 import { submitCalculation } from '../../api/calculationApi.js';
+import { getOrCreateParticipantCode, saveParticipant } from '../../utils/participant.js';
 
 const initial = {
   district: 'Not specified',
@@ -57,10 +58,12 @@ export default function VehicleCalculatorForm({ onResult }) {
 
     setSubmitting(true);
     try {
+      const participantCode = getOrCreateParticipantCode(form.district);
       const res = await submitCalculation({
         calculatorType: 'vehicle',
         district: form.district,
         userCategory: form.userCategory,
+        participantCode,
         vehicle: {
           kmTravelled: km,
           vehicleType: form.vehicleType,
@@ -69,9 +72,14 @@ export default function VehicleCalculatorForm({ onResult }) {
       });
 
       const data = res.data;
+      saveParticipant({
+        district: form.district,
+        userCategory: form.userCategory,
+      });
       onResult({
         resultKg: data.resultKg,
         formulaUsed: data.formulaUsed,
+        participantSummary: res.participantSummary || null,
         inputs: [
           { label: 'Kilometers travelled', value: `${km} km` },
           {

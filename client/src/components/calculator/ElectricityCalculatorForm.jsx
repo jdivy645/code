@@ -5,6 +5,7 @@ import FormulaBox from './FormulaBox.jsx';
 import PowerTowerHeader from './PowerTowerHeader.jsx';
 import { previewElectricityCarbonSaved } from '../../utils/calculations.js';
 import { submitCalculation } from '../../api/calculationApi.js';
+import { getOrCreateParticipantCode, saveParticipant } from '../../utils/participant.js';
 
 const initial = {
   district: 'Not specified',
@@ -47,17 +48,24 @@ export default function ElectricityCalculatorForm({ onResult }) {
 
     setSubmitting(true);
     try {
+      const participantCode = getOrCreateParticipantCode(form.district);
       const res = await submitCalculation({
         calculatorType: 'electricity',
         district: form.district,
         userCategory: form.userCategory,
+        participantCode,
         electricity: { monthlyUnits: units, zeroHours: hours },
       });
 
       const data = res.data;
+      saveParticipant({
+        district: form.district,
+        userCategory: form.userCategory,
+      });
       onResult({
         resultKg: data.resultKg,
         formulaUsed: data.formulaUsed,
+        participantSummary: res.participantSummary || null,
         inputs: [
           { label: 'Monthly units', value: `${units} kWh` },
           { label: 'Zero-use hours', value: `${hours} h` },

@@ -6,6 +6,7 @@ const compression = require('compression');
 const healthRoutes = require('./routes/healthRoutes');
 const calculationRoutes = require('./routes/calculationRoutes');
 const dashboardRoutes = require('./routes/dashboardRoutes');
+const leaderboardRoutes = require('./routes/leaderboardRoutes');
 const chatbotRoutes = require('./routes/chatbotRoutes');
 const { generalLimiter } = require('./middleware/rateLimiter');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
@@ -42,6 +43,7 @@ app.use('/api', generalLimiter);
 app.use('/api/health', healthRoutes);
 app.use('/api/calculations', calculationRoutes);
 app.use('/api/dashboard', dashboardRoutes);
+app.use('/api/leaderboard', leaderboardRoutes);
 app.use('/api/chatbot', chatbotRoutes);
 
 app.get('/', (req, res) => {

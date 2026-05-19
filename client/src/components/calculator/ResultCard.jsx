@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
-import { CheckCircle2, BarChart3, RefreshCw, Leaf, TreePine, Sparkles } from 'lucide-react';
+import { CheckCircle2, BarChart3, RefreshCw, Leaf, TreePine, Sparkles, Award, Trophy } from 'lucide-react';
 import { formatKg } from '../../utils/formatters.js';
+import { getBadgeStyle } from '../../utils/badge.js';
 import GrowingTreeHeader from './GrowingTreeHeader.jsx';
 
 export default function ResultCard({ result, isElectricity, savedToDb, onReset }) {
@@ -106,6 +107,10 @@ export default function ResultCard({ result, isElectricity, savedToDb, onReset }
         </code>
       </div>
 
+      {result.participantSummary && (
+        <ParticipantSummary summary={result.participantSummary} />
+      )}
+
       <div className="relative mt-6 flex flex-wrap gap-3">
         <button onClick={onReset} className="btn-secondary">
           <RefreshCw className="w-4 h-4" /> Calculate Again
@@ -113,6 +118,64 @@ export default function ResultCard({ result, isElectricity, savedToDb, onReset }
         <Link to="/dashboard" className="btn-primary">
           <BarChart3 className="w-4 h-4" /> View Dashboard
         </Link>
+      </div>
+    </div>
+  );
+}
+
+function ParticipantSummary({ summary }) {
+  const style = getBadgeStyle(summary.badgeLevel);
+  return (
+    <div className="relative mt-5 rounded-2xl bg-cream/95 border border-[rgba(6,64,43,0.10)] p-4 shadow-soft">
+      <div className="flex items-center justify-between gap-3 flex-wrap">
+        <div className="flex items-center gap-2">
+          <Award className="w-4 h-4 text-primary-deep" />
+          <span className="text-[10px] uppercase tracking-wider font-bold text-textMuted">
+            Your green profile
+          </span>
+        </div>
+        <span
+          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ring-1 ${style.ring} ${style.text} ${style.bg}`}
+          title={summary.badgeLevel}
+        >
+          <span className={`w-1.5 h-1.5 rounded-full ${style.dot}`} />
+          {summary.badgeLevel}
+        </span>
+      </div>
+
+      <div className="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
+        <div>
+          <div className="text-[10px] uppercase tracking-wide text-textMuted font-bold">Total saved</div>
+          <div className="font-extrabold text-primary-deep">{formatKg(summary.totalCarbonSavedKg)} kg</div>
+        </div>
+        <div>
+          <div className="text-[10px] uppercase tracking-wide text-textMuted font-bold">Vehicle emission</div>
+          <div className="font-extrabold text-textDark">{formatKg(summary.totalVehicleEmissionKg)} kg</div>
+        </div>
+        <div>
+          <div className="text-[10px] uppercase tracking-wide text-textMuted font-bold">Eco score</div>
+          <div className="font-extrabold text-primary-deep flex items-center gap-1">
+            <Trophy className="w-3.5 h-3.5" />
+            {summary.ecoScore.toLocaleString()}
+          </div>
+        </div>
+        <div>
+          <div className="text-[10px] uppercase tracking-wide text-textMuted font-bold">Entries</div>
+          <div className="font-extrabold text-textDark">{summary.totalEntries}</div>
+        </div>
+      </div>
+
+      <div className="mt-3 text-xs text-textMuted">
+        Participant: <code className="font-mono text-[11px] text-textDark">{summary.participantCode}</code>
+        {summary.certificateEligible ? (
+          <span className="ml-2 text-successGreen font-semibold">
+            • Eligible for {summary.certificateType} certificate
+          </span>
+        ) : (
+          <span className="ml-2">
+            • Submit an electricity record to unlock a certificate
+          </span>
+        )}
       </div>
     </div>
   );

@@ -11,6 +11,19 @@ const USER_CATEGORIES = ['Citizen','Student','Business','Factory','Office','Othe
 
 const calculationSchema = new mongoose.Schema(
   {
+    participantCode: {
+      type: String,
+      default: null,
+      index: true,
+      trim: true,
+      maxlength: 32,
+    },
+    displayName: {
+      type: String,
+      default: null,
+      trim: true,
+      maxlength: 50,
+    },
     calculatorType: {
       type: String,
       enum: ['vehicle', 'electricity'],

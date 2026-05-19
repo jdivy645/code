@@ -4,6 +4,7 @@ import Footer from './components/layout/Footer.jsx';
 import Home from './pages/Home.jsx';
 import Calculator from './pages/Calculator.jsx';
 import Dashboard from './pages/Dashboard.jsx';
+import Leaderboard from './pages/Leaderboard.jsx';
 import About from './pages/About.jsx';
 import NotFound from './pages/NotFound.jsx';
 import ChatbotWidget from './components/chatbot/ChatbotWidget.jsx';
@@ -17,6 +18,7 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/calculator" element={<Calculator />} />
           <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/leaderboard" element={<Leaderboard />} />
           <Route path="/about" element={<About />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
