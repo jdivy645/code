@@ -1,0 +1,282 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+html, body, #root {
+  height: 100%;
+}
+
+body {
+  font-family: 'Inter', 'Manrope', system-ui, sans-serif;
+  background:
+    radial-gradient(800px 500px at 80% -10%, rgba(195,204,155,0.35), transparent 60%),
+    radial-gradient(700px 500px at -10% 100%, rgba(167,183,122,0.30), transparent 60%),
+    linear-gradient(180deg, #FBF7DE 0%, #F2EFD2 100%);
+  background-attachment: fixed;
+  color: #10251A;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+@layer components {
+  .card {
+    @apply bg-cream rounded-2xl shadow-card border border-[rgba(6,64,43,0.08)];
+  }
+  .card-glow {
+    @apply bg-cream rounded-2xl shadow-soft border border-[rgba(6,64,43,0.10)];
+  }
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-primary text-cream font-semibold hover:bg-primary-dark transition-colors;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-sand text-primary-deep font-semibold border border-sageBorder hover:bg-sage transition-colors;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full text-primary-deep font-medium hover:bg-sand/60 transition-colors;
+  }
+  .input {
+    @apply w-full bg-white border border-[rgba(6,64,43,0.16)] rounded-xl px-4 py-2.5 text-textDark placeholder:text-textMuted focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary;
+  }
+  .label {
+    @apply block text-sm font-semibold text-textDark mb-1.5;
+  }
+  .kpi-icon {
+    @apply w-11 h-11 rounded-full flex items-center justify-center bg-sand text-primary-deep;
+  }
+  .pill {
+    @apply inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold;
+  }
+  .pill-green {
+    @apply pill bg-sage/60 text-primary-deep;
+  }
+  .pill-amber {
+    @apply pill bg-warningAmber/20 text-[#8a5a0d];
+  }
+}
+
+.bg-hero {
+  background:
+    radial-gradient(60% 80% at 80% 10%, rgba(195,204,155,0.65) 0%, rgba(195,204,155,0) 70%),
+    radial-gradient(50% 70% at 10% 90%, rgba(167,183,122,0.55) 0%, rgba(167,183,122,0) 70%),
+    linear-gradient(180deg, #FFFDF1 0%, #F0EBC5 100%);
+}
+
+/* Infinite marquee — moves images left-to-right forever */
+@keyframes marqueeLtr {
+  from { transform: translate3d(-50%, 0, 0); }
+  to   { transform: translate3d(0, 0, 0); }
+}
+
+.marquee-track {
+  animation: marqueeLtr 40s linear infinite;
+}
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+
+/* Floating leaves drifting across the page */
+@keyframes leafDrift {
+  0%   { transform: translate3d(-10vw, 0, 0) rotate(0deg); opacity: 0; }
+  10%  { opacity: 0.9; }
+  50%  { transform: translate3d(50vw, -40px, 0) rotate(180deg); }
+  90%  { opacity: 0.9; }
+  100% { transform: translate3d(110vw, 0, 0) rotate(360deg); opacity: 0; }
+}
+
+@keyframes leafSway {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50%      { transform: translateY(-12px) rotate(8deg); }
+}
+
+@keyframes floatY {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-14px); }
+}
+
+@keyframes blob {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33%      { transform: translate(30px, -40px) scale(1.08); }
+  66%      { transform: translate(-25px, 25px) scale(0.95); }
+}
+
+@keyframes shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes fadeRise {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulseRing {
+  0%   { box-shadow: 0 0 0 0 rgba(47, 125, 50, 0.5); }
+  70%  { box-shadow: 0 0 0 18px rgba(47, 125, 50, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(47, 125, 50, 0); }
+}
+
+@keyframes wave {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+/* Car driving across the calculator header */
+@keyframes carDrive {
+  0%   { transform: translateX(-15%); }
+  100% { transform: translateX(115%); }
+}
+@keyframes carBob {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-2px); }
+}
+@keyframes wheelSpin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+@keyframes exhaust {
+  0%   { opacity: 0.7; transform: translate(0, 0) scale(0.4); }
+  100% { opacity: 0;   transform: translate(-22px, -10px) scale(1.4); }
+}
+@keyframes roadDash {
+  from { stroke-dashoffset: 0; }
+  to   { stroke-dashoffset: -40; }
+}
+
+.car-driver  { animation: carDrive 9s linear infinite, carBob 0.6s ease-in-out infinite; }
+.car-wheel   { animation: wheelSpin 0.4s linear infinite; transform-origin: center; transform-box: fill-box; }
+.car-exhaust { animation: exhaust 0.9s ease-out infinite; }
+.road-dash   { stroke-dasharray: 14 8; animation: roadDash 1.2s linear infinite; }
+
+/* Electricity tower sparks */
+@keyframes spark {
+  0%, 100% { opacity: 0.3; }
+  50%      { opacity: 1; filter: drop-shadow(0 0 6px #FFD66B); }
+}
+@keyframes bolt {
+  0%, 100% { opacity: 0; }
+  10%, 20% { opacity: 1; }
+  30%      { opacity: 0; }
+}
+@keyframes hum {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-1px); }
+}
+
+.tower-spark-1 { animation: spark 1.4s ease-in-out infinite; }
+.tower-spark-2 { animation: spark 1.4s ease-in-out 0.3s infinite; }
+.tower-spark-3 { animation: spark 1.4s ease-in-out 0.7s infinite; }
+.tower-bolt-1  { animation: bolt 3.2s ease-in-out infinite; }
+.tower-bolt-2  { animation: bolt 3.2s ease-in-out 1.6s infinite; }
+.tower-hum     { animation: hum 1.8s ease-in-out infinite; transform-origin: center bottom; transform-box: fill-box; }
+
+.animate-float-slow { animation: floatY 7s ease-in-out infinite; }
+.animate-float-fast { animation: floatY 4s ease-in-out infinite; }
+.animate-blob       { animation: blob 18s ease-in-out infinite; }
+.animate-blob-2     { animation: blob 22s ease-in-out infinite reverse; }
+.animate-pulse-ring { animation: pulseRing 2.4s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+.animate-wave       { animation: wave 18s linear infinite; }
+
+/* Scroll-reveal: starts hidden, becomes visible when .in-view class is added */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+}
+.reveal.in-view {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Shiny title sweep */
+.shine-text {
+  background: linear-gradient(
+    90deg,
+    #06402B 0%,
+    #2F7D32 30%,
+    #A7B77A 50%,
+    #2F7D32 70%,
+    #06402B 100%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  animation: shimmer 6s linear infinite;
+}
+
+/* Hover lift for cards */
+.lift {
+  transition: transform 0.4s ease, box-shadow 0.4s ease, border-color 0.4s ease;
+}
+.lift:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 18px 40px rgba(6, 64, 43, 0.18);
+  border-color: rgba(47, 125, 50, 0.35);
+}
+
+/* Floating-leaves container */
+.leaves-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.leaf {
+  position: absolute;
+  top: var(--leaf-y, 50%);
+  left: 0;
+  width: var(--leaf-size, 28px);
+  height: var(--leaf-size, 28px);
+  opacity: 0;
+  animation: leafDrift var(--leaf-dur, 22s) linear infinite;
+  animation-delay: var(--leaf-delay, 0s);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track,
+  .animate-float-slow,
+  .animate-float-fast,
+  .animate-blob,
+  .animate-blob-2,
+  .animate-pulse-ring,
+  .animate-wave,
+  .shine-text,
+  .leaf,
+  .car-driver,
+  .car-wheel,
+  .car-exhaust,
+  .road-dash,
+  .tower-spark-1,
+  .tower-spark-2,
+  .tower-spark-3,
+  .tower-bolt-1,
+  .tower-bolt-2,
+  .tower-hum {
+    animation: none !important;
+  }
+  .reveal { opacity: 1 !important; transform: none !important; }
+}
+
+.marquee-mask {
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 80px,
+    #000 calc(100% - 80px),
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 80px,
+    #000 calc(100% - 80px),
+    transparent 100%
+  );
+}
