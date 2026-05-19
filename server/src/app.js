@@ -15,10 +15,23 @@ const app = express();
 app.use(helmet());
 app.use(compression());
 
-const clientUrl = process.env.CLIENT_URL || 'http://localhost:5173';
+// Allow the local Vite dev server, the deployed frontend (CLIENT_URL), and
+// same-origin requests (the typical Vercel monorepo case where the SPA and
+// /api are served from one domain — browser sends no Origin header, so cors
+// passes through). Set CLIENT_URL in production to lock cross-origin access.
+const allowedOrigins = new Set([
+  'http://localhost:5173',
+  'http://127.0.0.1:5173',
+]);
+if (process.env.CLIENT_URL) allowedOrigins.add(process.env.CLIENT_URL);
+
 app.use(
   cors({
-    origin: [clientUrl, 'http://localhost:5173', 'http://127.0.0.1:5173'],
+    origin(origin, cb) {
+      if (!origin) return cb(null, true);
+      if (allowedOrigins.has(origin)) return cb(null, true);
+      return cb(new Error(`CORS: origin ${origin} not allowed`));
+    },
     credentials: false,
   })
 );

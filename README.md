@@ -58,7 +58,10 @@ Copy each `.env.example` to `.env` and edit if needed.
 ### `server/.env`
 ```
 PORT=5000
+# Local dev:
 MONGODB_URI=mongodb://127.0.0.1:27017/rajasthan-carbon-calculator
+# Or a cloud cluster (recommended even for dev):
+# MONGODB_URI=mongodb+srv://USER:PASS@CLUSTER.mongodb.net/rajasthan-carbon-calculator?retryWrites=true&w=majority
 CLIENT_URL=http://localhost:5173
 NODE_ENV=development
 ```
@@ -67,6 +70,8 @@ NODE_ENV=development
 ```
 VITE_API_BASE_URL=http://localhost:5000/api
 ```
+
+> **Important:** `server/.env` is gitignored and never deployed. For production deployment, set `MONGODB_URI` directly on the hosting platform (Vercel, Render, etc.) — see the **Deployment** section below.
 
 ---
 
@@ -181,6 +186,53 @@ Dashboard endpoints accept optional query params: `from`, `to`, `district`, `typ
 | `/dashboard` | Public KPI cards + charts + recent activity |
 | `/about` | Formula guide, privacy info, FAQ |
 | `*` | 404 |
+
+---
+
+## Deployment (Vercel)
+
+This repo is configured as a Vercel monorepo: the React client is built to `client/dist`, and the Express API is served as a single serverless function at `api/[...slug].js` (Vercel rewrites every `/api/*` request to it). See `vercel.json` and the root `package.json`.
+
+### 1. Provision MongoDB Atlas
+
+1. Create a free cluster at [mongodb.com/atlas](https://www.mongodb.com/atlas).
+2. **Database Access** → add a user with **Read and write to any database**.
+3. **Network Access** → **Add IP Address** → **Allow Access From Anywhere** (`0.0.0.0/0`). Vercel functions use rotating IPs, so an allow-list of specific IPs will not work.
+4. **Connect** → **Drivers** → copy the connection string. Replace `<password>` with the URL-encoded password and add a database name before the `?`:
+   ```
+   mongodb+srv://USER:URL_ENCODED_PASSWORD@cluster.xxx.mongodb.net/rajasthan-carbon-calculator?retryWrites=true&w=majority
+   ```
+
+### 2. Set environment variables on Vercel
+
+Vercel dashboard → your project → **Settings** → **Environment Variables**. Add for **Production** (and Preview if you use preview deploys):
+
+| Name | Required | Value |
+|---|---|---|
+| `MONGODB_URI` | **yes** | the Atlas string from step 1 |
+| `NODE_ENV` | recommended | `production` |
+| `CLIENT_URL` | optional | only set if the frontend is on a different domain than the API |
+| `VITE_API_BASE_URL` | optional | leave unset for same-origin Vercel deploys — the client falls back to `/api` automatically. Set to `https://<your-backend>/api` only if you host the frontend separately |
+
+> Environment variables do **not** apply to existing deployments. After adding or changing them, you must **redeploy**: Vercel → Deployments → latest → ⋯ → **Redeploy**.
+
+### 3. Verify
+
+After redeploy, open these URLs and confirm:
+
+- `https://<your-app>.vercel.app/api/health` → `{"ok":true,"database":"connected","hasMongoUri":true}`
+- `https://<your-app>.vercel.app/api/dashboard/summary` → `{"success":true,"data":{...}}`
+
+If `/api/health` returns `"database":"disconnected"` or `"hasMongoUri":false`, the env var is missing or unreachable. Open Vercel → **Logs** to see the underlying MongoDB driver error.
+
+### Troubleshooting
+
+| Symptom | Likely cause | Fix |
+|---|---|---|
+| Dashboard shows *"Database is offline"* | `MONGODB_URI` not set in Vercel or Atlas IP allow-list blocks Vercel | Add the env var, allow `0.0.0.0/0` in Atlas, redeploy |
+| Dashboard shows *"Backend API is not reachable"* | Wrong `VITE_API_BASE_URL` or API not deployed | Leave `VITE_API_BASE_URL` unset for same-origin Vercel deploys |
+| `/api/health` returns `404 DEPLOYMENT_NOT_FOUND` | The domain you're hitting has no active deployment | Use the URL shown in Vercel → Deployments → latest |
+| `MongoServerError: bad auth` in logs | Wrong username/password, or unescaped special chars | URL-encode the password (`@`→`%40`, `#`→`%23`, etc.) |
 
 ---
 

@@ -17,12 +17,12 @@ export default function Dashboard() {
   const [charts, setCharts] = useState(null);
   const [recent, setRecent] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [error, setError] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
-    setError('');
+    setError(null);
     Promise.all([
       fetchSummary(filters),
       fetchCharts(filters),
@@ -36,7 +36,24 @@ export default function Dashboard() {
       })
       .catch((err) => {
         if (cancelled) return;
-        setError(err.message || 'Failed to load dashboard data.');
+        // API-reachable but DB unavailable → backend returned DB_UNAVAILABLE (503)
+        if (err.code === 'DB_UNAVAILABLE') {
+          setError({
+            title: 'Database is offline.',
+            body: 'The backend is up, but it cannot reach MongoDB. Check MONGODB_URI in your hosting environment and MongoDB Atlas Network Access (allow 0.0.0.0/0).',
+          });
+        } else if (!err.status) {
+          // No HTTP response at all → network / wrong URL / CORS / API not deployed
+          setError({
+            title: 'Backend API is not reachable.',
+            body: 'The frontend could not reach the API. Check VITE_API_BASE_URL (or the deployed backend URL) and that the API is running.',
+          });
+        } else {
+          setError({
+            title: 'Could not load dashboard.',
+            body: err.message || 'Failed to load dashboard data.',
+          });
+        }
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -70,9 +87,8 @@ export default function Dashboard() {
         <div className="mb-6 flex items-start gap-2 text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl px-4 py-3">
           <AlertCircle className="w-4 h-4 mt-0.5" />
           <div>
-            <div className="font-semibold">Could not load dashboard.</div>
-            <div>{error}</div>
-            <div className="text-xs mt-1">Tip: make sure the backend is running and MongoDB is reachable.</div>
+            <div className="font-semibold">{error.title}</div>
+            <div>{error.body}</div>
           </div>
         </div>
       )}
