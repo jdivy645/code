@@ -8,6 +8,7 @@ const links = [
   { to: '/calculator', label: 'Calculator' },
   { to: '/dashboard', label: 'Dashboard' },
   { to: '/leaderboard', label: 'Leaderboard' },
+  { to: '/certificates', label: 'Certificates' },
   { to: '/about', label: 'About' },
 ];
 

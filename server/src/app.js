@@ -7,6 +7,7 @@ const healthRoutes = require('./routes/healthRoutes');
 const calculationRoutes = require('./routes/calculationRoutes');
 const dashboardRoutes = require('./routes/dashboardRoutes');
 const leaderboardRoutes = require('./routes/leaderboardRoutes');
+const certificateRoutes = require('./routes/certificateRoutes');
 const chatbotRoutes = require('./routes/chatbotRoutes');
 const { generalLimiter } = require('./middleware/rateLimiter');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
@@ -44,6 +45,7 @@ app.use('/api/health', healthRoutes);
 app.use('/api/calculations', calculationRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/leaderboard', leaderboardRoutes);
+app.use('/api/certificates', certificateRoutes);
 app.use('/api/chatbot', chatbotRoutes);
 
 app.get('/', (req, res) => {
