@@ -32,31 +32,53 @@ async function getSummary(req, res, next) {
     if (!dbReady(res)) return;
     const match = buildMatch(req.query);
 
-    const [stats] = await Calculation.aggregate([
-      { $match: match },
-      {
-        $group: {
-          _id: null,
-          totalSubmissions: { $sum: 1 },
-          totalCarbonValueKg: { $sum: '$resultKg' },
-          totalVehicleCarbonKg: {
-            $sum: { $cond: [{ $eq: ['$calculatorType', 'vehicle'] }, '$resultKg', 0] },
+    // Run summary, top-district, and active-district queries in parallel.
+    const [statsArr, topDistrictArr, activeDistrictsArr] = await Promise.all([
+      Calculation.aggregate([
+        { $match: match },
+        {
+          $group: {
+            _id: null,
+            totalSubmissions: { $sum: 1 },
+            totalCarbonValueKg: { $sum: '$resultKg' },
+            totalVehicleCarbonKg: {
+              $sum: { $cond: [{ $eq: ['$calculatorType', 'vehicle'] }, '$resultKg', 0] },
+            },
+            totalElectricitySavedKg: {
+              $sum: { $cond: [{ $eq: ['$calculatorType', 'electricity'] }, '$resultKg', 0] },
+            },
+            vehicleSubmissionCount: {
+              $sum: { $cond: [{ $eq: ['$calculatorType', 'vehicle'] }, 1, 0] },
+            },
+            electricitySubmissionCount: {
+              $sum: { $cond: [{ $eq: ['$calculatorType', 'electricity'] }, 1, 0] },
+            },
+            averageResultKg: { $avg: '$resultKg' },
           },
-          totalElectricitySavedKg: {
-            $sum: { $cond: [{ $eq: ['$calculatorType', 'electricity'] }, '$resultKg', 0] },
-          },
-          vehicleSubmissionCount: {
-            $sum: { $cond: [{ $eq: ['$calculatorType', 'vehicle'] }, 1, 0] },
-          },
-          electricitySubmissionCount: {
-            $sum: { $cond: [{ $eq: ['$calculatorType', 'electricity'] }, 1, 0] },
-          },
-          averageResultKg: { $avg: '$resultKg' },
         },
-      },
+      ]),
+      Calculation.aggregate([
+        { $match: { ...match, district: { $ne: 'Not specified' } } },
+        {
+          $group: {
+            _id: '$district',
+            totalSavedKg: {
+              $sum: { $cond: [{ $eq: ['$calculatorType', 'electricity'] }, '$resultKg', 0] },
+            },
+            records: { $sum: 1 },
+          },
+        },
+        { $sort: { totalSavedKg: -1, records: -1 } },
+        { $limit: 1 },
+      ]),
+      Calculation.aggregate([
+        { $match: match },
+        { $group: { _id: '$district' } },
+        { $count: 'count' },
+      ]),
     ]);
 
-    const data = stats || {
+    const data = statsArr[0] || {
       totalSubmissions: 0,
       totalCarbonValueKg: 0,
       totalVehicleCarbonKg: 0,
@@ -67,6 +89,11 @@ async function getSummary(req, res, next) {
     };
 
     const round = (n) => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
+    const safeDiv = (n, d) => (d > 0 ? n / d : 0);
+
+    const netGreenImpactKg = (data.totalElectricitySavedKg || 0) - (data.totalVehicleCarbonKg || 0);
+    const averageSavedPerEntry = safeDiv(data.totalElectricitySavedKg || 0, data.electricitySubmissionCount || 0);
+    const averageVehiclePerTrip = safeDiv(data.totalVehicleCarbonKg || 0, data.vehicleSubmissionCount || 0);
 
     res.json({
       success: true,
@@ -75,9 +102,15 @@ async function getSummary(req, res, next) {
         totalCarbonValueKg: round(data.totalCarbonValueKg || 0),
         totalVehicleCarbonKg: round(data.totalVehicleCarbonKg || 0),
         totalElectricitySavedKg: round(data.totalElectricitySavedKg || 0),
+        netGreenImpactKg: round(netGreenImpactKg),
         vehicleSubmissionCount: data.vehicleSubmissionCount || 0,
         electricitySubmissionCount: data.electricitySubmissionCount || 0,
         averageResultKg: round(data.averageResultKg || 0),
+        averageSavedPerEntry: round(averageSavedPerEntry),
+        averageVehiclePerTrip: round(averageVehiclePerTrip),
+        activeDistricts: activeDistrictsArr[0]?.count || 0,
+        topDistrict: topDistrictArr[0]?._id || null,
+        topDistrictSavedKg: round(topDistrictArr[0]?.totalSavedKg || 0),
         mostUsedCalculatorType:
           (data.vehicleSubmissionCount || 0) >= (data.electricitySubmissionCount || 0)
             ? 'vehicle'
